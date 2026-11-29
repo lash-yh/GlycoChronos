@@ -7,6 +7,8 @@ dependencies = [
     "plotly",
     "polars",
     "pyarrow",
+    "rich>=15.0.0",
+    "xlsxwriter>=3.3.4",
 ]
 
 [dependency-groups]

@@ -1,6 +1,6 @@
 # GlycoChronos
 
-GlycoChronos guarda mediciones de glucosa en un archivo Parquet local. Su API de Python permite agregar, listar, eliminar y analizar mediciones.
+GlycoChronos guarda mediciones de glucosa en un archivo Parquet local. La interfaz de terminal permite registrar mediciones, consultar el historial, generar un tablero interactivo y exportar un reporte para consulta médica.
 
 ## Instalación en Linux
 
@@ -11,7 +11,26 @@ uv python install 3.13
 uv sync --locked
 ```
 
-## Uso
+## Interfaz de terminal
+
+Ejecuta los comandos desde la raíz del repositorio.
+
+```bash
+uv run --locked python -m src.main --help
+uv run --locked python -m src.main agregar 105 "Antes de comer"
+uv run --locked python -m src.main listar
+uv run --locked python -m src.main tablero --zona-horaria America/Mexico_City
+uv run --locked python -m src.main exportar
+```
+
+- `agregar` pide el nivel y la etiqueta si los omites en una terminal interactiva. Guarda la hora actual por defecto. Para registrar una lectura anterior, usa `--fecha 2026-11-29T08:30:00-06:00`.
+- `listar` muestra las fechas en UTC y el ID de cada medición. Para borrar una lectura, ejecuta `eliminar ID` con el identificador correspondiente.
+- `tablero` guarda `data/tablero.html`. Ábrelo en el navegador para explorar las lecturas, el promedio móvil de siete días y los picos. El mapa de calor promedia las lecturas de cada combinación de día y hora y deja las celdas sin mediciones vacías. La serie temporal usa UTC. El mapa de calor usa UTC por defecto y acepta una zona IANA con `--zona-horaria`.
+- `exportar` guarda `data/reporte.xlsx` con un resumen de la HbA1c estimada y los picos, además de la tabla de mediciones en UTC.
+
+El tablero funciona sin conexión. Usa `--salida` después de `tablero` o `exportar` para guardar en otro archivo. Para usar otro historial, coloca `--archivo ruta.parquet` antes del subcomando. Ambos archivos de salida contienen las lecturas del historial elegido.
+
+## API de Python
 
 Ejecuta `uv run --locked python` desde la raíz del repositorio. Este ejemplo usa una ruta temporal y una medición sintética.
 
