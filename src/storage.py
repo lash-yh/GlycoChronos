@@ -10,7 +10,7 @@ from uuid import uuid4
 
 import pandas as pd
 
-from config import DATA_FILE
+from config import DATA_FILE, MAX_GLUCOSE, MIN_GLUCOSE
 
 
 _COLUMN_TYPES = {
@@ -38,9 +38,11 @@ class GlucoseStorage:
         if (
             isinstance(nivel, bool)
             or not isinstance(nivel, Integral)
-            or not 1 <= nivel <= 65535
+            or not MIN_GLUCOSE <= nivel <= MAX_GLUCOSE
         ):
-            raise ValueError("nivel debe ser un entero entre 1 y 65535 mg/dL")
+            raise ValueError(
+                f"nivel debe ser un entero entre {MIN_GLUCOSE} y {MAX_GLUCOSE} mg/dL"
+            )
         if not isinstance(etiqueta, str) or not etiqueta.strip():
             raise ValueError("etiqueta debe contener texto")
 
