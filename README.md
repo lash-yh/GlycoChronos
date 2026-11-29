@@ -1,6 +1,6 @@
 # GlycoChronos
 
-GlycoChronos guarda mediciones de glucosa en un archivo Parquet local. La Fase 1 ofrece una API de Python para agregar, listar y eliminar mediciones.
+GlycoChronos guarda mediciones de glucosa en un archivo Parquet local. Su API de Python permite agregar, listar, eliminar y analizar mediciones.
 
 ## Instalación en Linux
 
@@ -20,6 +20,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
+from src.analysis import analyze_measurements
 from src.storage import GlucoseStorage
 
 with TemporaryDirectory() as directory:
@@ -27,7 +28,10 @@ with TemporaryDirectory() as directory:
     measurement_id = storage.add_measurement(
         datetime(2026, 11, 29, 14, 30, tzinfo=UTC), 105, "Antes de comer"
     )
-    print(storage.list_measurements())
+    result = analyze_measurements(storage.list_measurements())
+    print(result.measurements)
+    print(result.peaks)
+    print(result.estimated_hba1c)
     storage.delete_measurement(measurement_id)
 ```
 
@@ -39,6 +43,14 @@ Sin una ruta explícita, `GlucoseStorage()` crea `data/registros.parquet` al agr
 | `timestamp` | `datetime64[us, UTC]` | Fecha con zona horaria convertida a UTC |
 | `nivel` | `UInt16` | Glucosa en mg/dL, como entero entre 1 y 65 535 |
 | `etiqueta` | `category` | Momento del día como texto, por ejemplo `En ayunas` |
+
+## Análisis del historial
+
+`analyze_measurements` calcula con Polars las métricas sobre el historial que recibe. Puedes pasar el resultado de `list_measurements()` completo o filtrarlo por fechas antes del análisis.
+
+- `measurements` incluye `promedio_movil_7d` en mg/dL para cada medición. Si la medición se tomó en `t`, la ventana cubre `(t - 7 días, t]` y promedia las lecturas registradas en ese intervalo. Las mediciones con la misma fecha y hora reciben el mismo promedio.
+- `peaks` contiene las lecturas estrictamente superiores a 180 mg/dL. El umbral se define en `config.py`.
+- `estimated_hba1c` devuelve un porcentaje calculado como `(promedio de glucosa en mg/dL + 46.7) / 28.7` o `None` si el historial está vacío. La estimación depende de cuán representativas sean las lecturas del periodo. [Estudio ADAG](https://pmc.ncbi.nlm.nih.gov/articles/PMC2742903/)
 
 ## Desarrollo
 
